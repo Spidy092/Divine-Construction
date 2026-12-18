@@ -57,3 +57,21 @@ export const services = [
     caption: 'Shared lobby and circulation',
   },
 ]
+
+export const testimonials = [
+  {
+    project: 'Office renovation',
+    image: corporate,
+    quote: 'We needed quiet places for calls without closing off the whole office. The new layout gives us both, and the daylight still reaches every desk.',
+  },
+  {
+    project: 'Home interiors',
+    image: residential,
+    quote: 'The team asked where we drop our keys, how we cook and who visits on Sundays. Now even the smallest corners of our home feel like they belong to us.',
+  },
+  {
+    project: 'Hospitality interiors',
+    image: hospitality,
+    quote: 'Moving the service counter opened up the entire dining room. Our staff can get around easily, and guests finally have space to linger by the windows.',
+  },
+]

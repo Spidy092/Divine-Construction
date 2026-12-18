@@ -3,12 +3,14 @@ import { createPortal } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import '@fontsource-variable/manrope'
+import '@fontsource-variable/dm-sans'
 import '@fontsource/instrument-serif/latin-400.css'
 import '@fontsource/instrument-serif/latin-400-italic.css'
-import { contact, navigation, services } from './content'
+import '@fontsource-variable/plus-jakarta-sans'
+import '@fontsource-variable/plus-jakarta-sans/wght-italic.css'
+import { contact, navigation, services, testimonials } from './content'
 import Icon from './Icon'
-import Tubes from './Tubes'
+import HomeTour from './HomeTour'
 import bannerOne from '../images/SldmplkVgH99L8QV8EpD-OU9Eq_x-wBRsJ0idEUphu5BBJeTDBCEPRh_lr5OtoFnHwrn5M0vpgnE6I3Lo3TRA2vhjO5dXc3HoZ0ua20ftihqUzQQuXL8tb3OvUe8OeBtGcpG5PCMJIK-CtFqT01uW6Jnb5tJF3DTnuljf9t5DctMpj6QZohMOHxNjd5tkZ4.jpg'
 import bannerTwo from '../images/ca9wqP1GcBEXqCEr2QxWLepnyTWWpDsgXm1AYJ18SyK9C9_7e5l4hfEjg4rSkLB3IQiRN0G8s_1POs8m3WBhN41tUcpj4dK0eFWX6foHL4IlHQH9Q3SCxP2vZ0yk4dZpIaluNq_vu_40puFbqObFAj5V0o-lXWbLUtnqBXao9WzhMClxDF7dmcDfrXJyI7c.jpg'
 import bannerThree from '../images/8YxvwoV6dLPN1z0vt8l90vs8Cp3xL0RntLF_TpLyNlrrLqUP4I1VdkJr9cyQ34AfZeZuzy2ORUHdLLvTrQcInSauCKkmqX-KflQhze4JySiJSqK3HeH_04e5rf1DT6qvBB8QSGNY4rKnxOZFwo4t85zKvkatFkmKuKt8YjAuGSMERy_jMbJgEbpl_89PNmT.jpg'
@@ -17,7 +19,6 @@ import bannerFive from '../images/TZdnNwpW7IpnNfX4lTGfz_TarTQ8uRQ_BvIZeEmueUbADb
 import bannerSix from '../images/XCYNTXiJQRYd9Sw4yJHbRj9dxqckOtOenNEyxPZj5Q56yi8mFqrh8YI5fIFFNnt0X2yWPQeVFISPBxZWpLUxWAzsjA79xwGcfwYXrEqPAiPF1BfCEKkoTzdrVrXfJTBntBMMrqInJueNp3w-wd1mp7me2D70D9t5XCpfvfEdsJT0YyloyCEH5DvS_X_ygLK6.jpg'
 import mark from './assets/brand-mark.png'
 import terrace from '../images/WhatsApp Image 2026-12-17 at 10.48.30 AM.jpeg'
-import aboutPhoto from './assets/about.webp'
 import woodPhoto from './assets/wood.jpg'
 import './styles.css'
 
@@ -47,6 +48,23 @@ function Eyebrow({ children, extra = '' }) {
 function Header() {
   const [open, setOpen] = useState(false)
   const toggle = useRef(null)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 32)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
+
+  useEffect(() => {
+    if (!open) return
+    function dismiss(event) {
+      if (!event.target.closest('.site-header') || event.target.closest('.brand')) setOpen(false)
+    }
+    document.addEventListener('click', dismiss)
+    return () => document.removeEventListener('click', dismiss)
+  }, [open])
 
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 761px)')
@@ -69,8 +87,8 @@ function Header() {
   }
 
   return (
-    <header className="site-header" onKeyDown={handleKey} onBlur={(event) => {
-      if (open && !event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+    <header className={`site-header${scrolled || open ? " is-solid" : ""}`} onKeyDown={handleKey} onBlur={(event) => {
+      if (open && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false)
     }}>
       <div className="wrap header-inner">
         <Brand />
@@ -121,19 +139,14 @@ function Hero() {
       if (motion.matches || document.hidden) return
       timer = window.setTimeout(() => {
         const pin = trigger.current
-        if (!pin || window.scrollY < pin.start || window.scrollY >= pin.end) return
+        if (pin ? window.scrollY < pin.start || window.scrollY >= pin.end : window.scrollY > 0) return
         const next = (index + 1) % slides.length
         goToSlide(next)
-      }, 2000)
+      }, 5000)
     }
 
     function onKey(event) {
-      if (event.key === ' ' && event.target.closest('.hero-playback')) return
       if (['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) pause()
-    }
-
-    function onPointer(event) {
-      if (!event.target.closest('.hero-playback')) pause()
     }
 
     schedule()
@@ -141,14 +154,14 @@ function Hero() {
     document.addEventListener('visibilitychange', schedule)
     window.addEventListener('wheel', pause, { passive: true })
     window.addEventListener('keydown', onKey)
-    element.addEventListener('pointerdown', onPointer)
+    element.addEventListener('pointerdown', pause)
     return () => {
       window.clearTimeout(timer)
       motion.removeEventListener('change', schedule)
       document.removeEventListener('visibilitychange', schedule)
       window.removeEventListener('wheel', pause)
       window.removeEventListener('keydown', onKey)
-      element.removeEventListener('pointerdown', onPointer)
+      element.removeEventListener('pointerdown', pause)
     }
   }, [index, paused])
 
@@ -161,41 +174,49 @@ function Hero() {
       progress.current.style.transform = 'scaleX(' + self.progress + ')'
     }
 
-    const pin = ScrollTrigger.create({
-      trigger: element,
-      pin: true,
-      start: 'top top',
-      end: () => '+=' + Math.round(Math.max(440, element.offsetHeight * .85) * slides.length),
-      onUpdate: sync,
-      onRefresh: sync,
-    })
-    trigger.current = pin
-    sync(pin)
+    const media = gsap.matchMedia()
+    media.add('(min-width: 1025px) and (min-height: 600px) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+      const pin = ScrollTrigger.create({
+        trigger: element,
+        pin: true,
+        start: 'top top',
+        end: () => '+=' + Math.round(Math.max(440, element.offsetHeight * .85) * slides.length),
+        onUpdate: sync,
+        onRefresh: sync,
+      })
+      trigger.current = pin
+      sync(pin)
 
-    function navigate(event) {
-      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
-          (event.target !== document.body && !element.contains(event.target))) return
-      if (event.target.closest('input, textarea, select, [contenteditable], .site-nav.is-open')) return
-      if (event.key === ' ' && event.target.closest('button, a')) return
-      const offset = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1,
-        ArrowLeft: -1, PageUp: -1, ' ': event.shiftKey ? -1 : 1 }[event.key]
-      if (!offset || window.scrollY < pin.start || window.scrollY > pin.end) return
-      const next = Math.min(slides.length - 1, Math.floor(pin.progress * slides.length)) + offset
-      if (next < 0 || next >= slides.length) return
-      event.preventDefault()
-      if (!event.repeat) goToSlide(next)
-    }
-    window.addEventListener('keydown', navigate)
-    return () => {
-      window.removeEventListener('keydown', navigate)
-      pin.kill()
-      trigger.current = null
-    }
+      function navigate(event) {
+        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+            (event.target !== document.body && !element.contains(event.target))) return
+        if (event.target.closest('input, textarea, select, [contenteditable], .site-nav.is-open')) return
+        if (event.key === ' ' && event.target.closest('button, a')) return
+        const offset = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1,
+          ArrowLeft: -1, PageUp: -1, ' ': event.shiftKey ? -1 : 1 }[event.key]
+        if (!offset || window.scrollY < pin.start || window.scrollY > pin.end) return
+        const next = Math.min(slides.length - 1, Math.floor(pin.progress * slides.length)) + offset
+        if (next < 0 || next >= slides.length) return
+        event.preventDefault()
+        if (!event.repeat) goToSlide(next)
+      }
+      window.addEventListener('keydown', navigate)
+      return () => {
+        window.removeEventListener('keydown', navigate)
+        pin.kill()
+        trigger.current = null
+      }
+    })
+    return () => media.revert()
   }, [])
 
   function goToSlide(i) {
     const pin = trigger.current
-    if (!pin) return
+    if (!pin) {
+      setIndex(i)
+      progress.current.style.transform = 'scaleX(' + (i+1)/slides.length + ')'
+      return
+    }
     // Move directly to the selected interval so intermediate slides never flash.
     const fraction = i === 0 ? 0 : (i + .5) / slides.length
     window.scrollTo({ top: pin.start + fraction * (pin.end - pin.start), behavior: 'instant' })
@@ -214,7 +235,6 @@ function Hero() {
 
   return (
     <div className="hero-frame" ref={banner}>
-      <Header />
       <section id="featured" tabIndex={-1} className="hero" aria-label="Featured interiors" aria-roledescription="carousel">
         <div className="scenes">
           {slides.map((item, i) => (
@@ -230,8 +250,9 @@ function Hero() {
             <div className="slide-stack" aria-live={paused ? "polite" : "off"} aria-atomic="true">
               {slides.map((slide, i) => (
                 <div key={slide.title} className={i === index ? 'slide-copy active' : 'slide-copy'} aria-hidden={i !== index}>
-                  <h1>{slide.title} <em>{slide.accent}</em></h1>
-                  <p>{slide.copy}</p>
+                  <h1 className="banner-title">{slide.title}</h1>
+                  <span className="banner-accent">{slide.accent}</span>
+                  <p className="banner-copy">{slide.copy}</p>
                 </div>
               ))}
             </div>
@@ -247,18 +268,8 @@ function Hero() {
                 <img src={item.image} alt="" />
               </button>
             ))}
-            <div className="hero-status">
-              <button type="button" className="hero-playback" onClick={() => setPaused(value => !value)}
-                aria-label={paused ? 'Play slideshow' : 'Pause slideshow'}>
-                {paused ? '▶' : 'Ⅱ'}
-              </button>
-              <span className="slide-count" aria-hidden="true">{String(index + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}</span>
-            </div>
           </div>
         </div>
-        <nav className="wrap shortcut" aria-label="Explore services">
-          {services.map(item => <a key={item.id} href={`#service-${item.id}`}><Icon name={item.icon} />{item.title}</a>)}
-        </nav>
         <div className="hero-progress" aria-hidden="true"><div ref={progress} /></div>
       </section>
     </div>
@@ -405,7 +416,7 @@ function LuxuryGallery() {
   }
 
   return (
-    <section className="luxury" id="work" tabIndex={-1} aria-labelledby="luxury-title">
+    <section className="luxury section" id="work" tabIndex={-1} aria-labelledby="luxury-title">
       <img className="luxury-bg" src={bannerTwo} alt="" aria-hidden="true" loading="lazy" />
       <div className="luxury-glaze" aria-hidden="true" />
       <div className="wrap">
@@ -473,17 +484,64 @@ function LuxuryGallery() {
 function About() {
   return (
     <section className="about section light" id="about" tabIndex={-1} aria-labelledby="about-title">
-      <div className="wrap about-inner">
-        <div className="about-image" data-reveal>
-          <Tubes />
-          <img src={aboutPhoto} width="1000" height="563" alt="Interior with a stairway, built-in shelving and layered ceiling lighting" loading="lazy" />
-        </div>
+      <div className="about-inner">
         <div className="about-copy" data-reveal>
           <Eyebrow>About The Divine Interiors</Eyebrow>
-          <h2 id="about-title">One team, <em>from concept to finish.</em></h2>
-          <p>We’re a Bengaluru-based interior design and build team. We bring planning, site work, and finishing together to create functional spaces that reflect how you live and work.</p>
-          <p>From custom joinery to lighting and surface finishes, our team coordinates the details through every stage of the build.</p>
-          <Action href="#contact" variant="dark-action">Talk to our team</Action>
+          <h2 id="about-title">We design and build <em>interiors in Bengaluru</em></h2>
+          <p>From floor plans to custom cabinetry, we bring design and construction together for homes, workplaces and hospitality spaces.</p>
+          <Action href="#work" variant="about-link">Explore our work</Action>
+        </div>
+        <HomeTour />
+      </div>
+    </section>
+  )
+}
+
+const designSteps = ['Consultation', 'Design', 'Material Selection', 'Execution', 'Handover']
+
+function DesignProcess() {
+  const [split, setSplit] = useState(50)
+
+  return (
+    <section className="process section" aria-labelledby="process-title">
+      <div className="wrap">
+        <Eyebrow>Sketch to reality</Eyebrow>
+        <h2 id="process-title">Our Design Process</h2>
+        <figure>
+          {/* Extract outlines from the same photo so the two views stay aligned at every width. */}
+          <svg width="0" height="0" aria-hidden="true" className="process-filter">
+            <filter id="pencil-lines" colorInterpolationFilters="sRGB">
+              <feColorMatrix type="saturate" values="0" result="gray" />
+              <feGaussianBlur in="gray" stdDeviation="2" edgeMode="duplicate" result="soft" />
+              <feComposite in="gray" in2="soft" operator="arithmetic" k2="5" k3="-4.86" k4=".86" />
+            </filter>
+          </svg>
+          <div className="comparison" style={{ '--split': split + '%' }}>
+            <img src={bannerFour} alt="Living room with a marble feature wall, brass accents and full-height windows" loading="lazy" />
+            <div className="comparison-sketch" aria-hidden="true">
+              <img src={bannerFour} alt="" loading="lazy" />
+            </div>
+            <input type="range" min="0" max="100" value={split}
+              aria-label="Compare sketch and finished room"
+              aria-valuetext={`${split}% sketch, ${100 - split}% finished room`}
+              onChange={event => setSplit(event.target.valueAsNumber)} />
+            <span className="comparison-divider" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <path d="M13 10 7 16l6 6m6-12 6 6-6 6" />
+              </svg>
+            </span>
+          </div>
+          <figcaption>Slide to compare the sketch and the finished room</figcaption>
+        </figure>
+        <div className="process-steps">
+          <ol className="process-timeline" aria-label="Design stages">
+            {designSteps.map((step, index) => (
+              <li key={step}>
+                <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                {step}
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>
@@ -515,7 +573,7 @@ const workPillars = [
 
 function WorkPillars() {
   return (
-    <section className="pillars" id="pillars" tabIndex={-1} aria-labelledby="pillars-title">
+    <section className="pillars section" id="pillars" tabIndex={-1} aria-labelledby="pillars-title">
       <img className="pillars-bg" src={woodPhoto} alt="" aria-hidden="true" loading="lazy" />
       <div className="pillars-scrim" aria-hidden="true" />
       <div className="wrap pillars-grid">
@@ -537,16 +595,151 @@ function WorkPillars() {
   )
 }
 
-function Footer() {
+const benefits = [
+  ['armchair', 'Personalised Designs', 'We plan each room around your routines, style and storage needs.'],
+  ['layers', 'Quality Materials', 'We help you choose finishes that suit the way you use each space.'],
+  ['tag', 'Transparent Pricing', 'We break down costs so you can see how each choice affects your budget.'],
+  ['home', 'End-to-End Execution', 'Our team takes care of everything from floor plans to final fittings.'],
+  ['person', 'Dedicated Project Management', 'One point of contact keeps you updated and coordinates work on site.'],
+  ['calendarCheck', 'Timely Delivery', 'We plan orders and installations around your handover date.'],
+]
+
+function WhyChooseUs() {
   return (
-    <footer className="footer" id="contact" tabIndex={-1} aria-labelledby="contact-title">
+    <section className="why-choose section light" aria-labelledby="why-title">
       <div className="wrap">
-        <div className="footer-main" data-reveal>
-          <div>
-            <Eyebrow>Get in touch</Eyebrow>
-            <h2 id="contact-title">Let’s build <em>something.</em></h2>
-            <Action href={`mailto:${contact.email}`}>Email us</Action>
-          </div>
+        <h2 id="why-title" data-reveal>Why Choose Us</h2>
+        <ul className="benefits">
+          {benefits.map(([icon, title, description]) => (
+            <li key={icon} data-reveal>
+              <Icon name={icon} size={46} />
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+function Testimonials() {
+  const [active, setActive] = useState(1)
+  const [compact, setCompact] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const [touching, setTouching] = useState(false)
+  const [paused, setPaused] = useState(false)
+  const start = useRef(null)
+  const count = testimonials.length
+
+  useEffect(() => {
+    const screen = window.matchMedia('(max-width: 1024px)')
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const resize = () => setCompact(screen.matches)
+    const preference = () => setPaused(motion.matches)
+    resize()
+    preference()
+    screen.addEventListener('change', resize)
+    motion.addEventListener('change', preference)
+    return () => {
+      screen.removeEventListener('change', resize)
+      motion.removeEventListener('change', preference)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!compact || paused || hovered || touching) return
+    const timer = window.setTimeout(() => setActive((active + 1) % count), 6000)
+    return () => window.clearTimeout(timer)
+  }, [compact, paused, hovered, touching, active, count])
+
+  function release(event) {
+    setTouching(false)
+    if (!start.current) return
+    const dx = event.clientX - start.current.x
+    const dy = event.clientY - start.current.y
+    start.current = null
+    if (Math.abs(dx) > Math.max(32, Math.abs(dy))) {
+      setActive((active + (dx < 0 ? 1 : -1) + count) % count)
+    }
+  }
+
+  return (
+    <section className="testimonials section" aria-labelledby="reviews-title"
+      onPointerEnter={e => { if (e.pointerType === 'mouse') setHovered(true) }}
+      onPointerLeave={() => setHovered(false)}>
+      <h2 id="reviews-title" className="sr-only">Sample testimonials</h2>
+      <div className="review-stack"
+        onPointerDown={e => {
+          if (!compact || !e.isPrimary) return
+          start.current = { x: e.clientX, y: e.clientY }
+          e.currentTarget.setPointerCapture(e.pointerId)
+          setTouching(true)
+        }}
+        onPointerUp={release}
+        onPointerCancel={() => { start.current = null; setTouching(false) }}>
+        {testimonials.map(({ project, image, quote }, i) => (
+          <figure key={project} data-position={(i - active + count) % count} aria-hidden={compact && active !== i}>
+            <blockquote>“{quote}”</blockquote>
+            <figcaption>
+              <img src={image} alt="" loading="lazy" draggable={false} />
+              <div>{project}<small>Sample testimonial</small></div>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      {compact && <div className="review-controls">
+        {testimonials.map(({project}, i) => (
+          <button key={project} aria-label={'Show ' + project} aria-pressed={i === active}
+            onClick={() => setActive(i)} />
+        ))}
+        <button aria-label={paused ? 'Play testimonials' : 'Pause testimonials'}
+          onClick={() => setPaused(!paused)}>{paused ? '▶' : 'Ⅱ'}</button>
+      </div>}
+    </section>
+  )
+}
+
+function Footer() {
+  function prepareEnquiry(event) {
+    event.preventDefault()
+    const data = new window.FormData(event.currentTarget)
+    const body = [
+      data.get('message').trim(),
+      '',
+      data.get('name').trim(),
+      data.get('email'),
+      data.get('phone').trim(),
+    ].join('\r\n')
+    window.location.href = `mailto:${contact.email}?subject=Interior%20design%20enquiry&body=${encodeURIComponent(body)}`
+  }
+
+  return (
+    <footer className="footer">
+      <Testimonials />
+      <div className="wrap">
+        <section className="enquiry section" id="contact" tabIndex={-1} aria-labelledby="contact-title">
+          <h2 id="contact-title">Tell us about your project</h2>
+          <form onSubmit={prepareEnquiry}>
+            <label>Your name
+              <input name="name" autoComplete="name" required maxLength={80} pattern=".*\S.*" />
+            </label>
+            <label>Email address
+              <input type="email" name="email" autoComplete="email" required maxLength={254} />
+            </label>
+            <label className="full-row">Phone number (optional)
+              <input type="tel" name="phone" autoComplete="tel" maxLength={24} />
+            </label>
+            <label className="full-row">Project details
+              <textarea name="message" rows={4} required maxLength={1000} placeholder="What space are you planning, and where is it located?" />
+            </label>
+            <button type="submit" aria-describedby="enquiry-note">Continue to email</button>
+            <small id="enquiry-note">Review and send your enquiry in your email app.</small>
+          </form>
+        </section>
+        <div className="footer-main">
+          <Brand />
+          <h2 className="sr-only">Get in touch</h2>
           <address className="footer-contact">
             <a href={`mailto:${contact.email}`}>{contact.email}</a>
             <div className="phone-links">
@@ -556,7 +749,6 @@ function Footer() {
           </address>
         </div>
         <div className="footer-bottom">
-          <Brand />
           <small>© {new Date().getFullYear()} {contact.name}</small>
           <Action variant="text-action" href="#top" icon="up">Back to top</Action>
         </div>
@@ -578,37 +770,76 @@ function App() {
         })
       })
 
-      const pillarsGrid = page.current.querySelector('.pillars-grid')
-      const cards = pillarsGrid ? gsap.utils.toArray('.pillar-card', pillarsGrid) : []
-      if (pillarsGrid && cards.length) {
-        const tilts = [28, -28, 0, 24, 0, -24]
-        const getPetalOffset = (card) => {
-          const gridRect = pillarsGrid.getBoundingClientRect()
-          const cardRect = card.getBoundingClientRect()
-          return {
-            dx: gridRect.left + gridRect.width / 2 - (cardRect.left + cardRect.width / 2),
-            dy: gridRect.top + gridRect.height / 2 - (cardRect.top + cardRect.height / 2),
-          }
-        }
-        gsap.from(cards, {
-          x: (_, card) => getPetalOffset(card).dx * 0.82,
-          y: (_, card) => getPetalOffset(card).dy * 0.82,
-          rotation: index => tilts[index % tilts.length],
-          scale: 0.58,
-          opacity: 0.8,
-          stagger: { amount: 0.2, from: 'center' },
-          ease: 'power2.out',
-          clearProps: 'transform,opacity',
+      const timeline = page.current.querySelector('.process-timeline')
+      const stages = Array.from(timeline.children)
+      const layout = gsap.matchMedia(page)
+      layout.add('(max-width: 1024px)', () => {
+        gsap.from(timeline, {
+          '--line-progress': 0, ease: 'none',
+          scrollTrigger: { trigger: timeline, start: 'top 80%', end: 'bottom 65%', scrub: .5 },
+        })
+      })
+      layout.add('(min-width: 1025px)', () => {
+        const progress = gsap.timeline({
           scrollTrigger: {
-            trigger: pillarsGrid,
-            start: 'top 65%',
-            end: 'bottom 92%',
+            trigger: timeline.parentElement,
+            start: 'top 92%',
+            end: 'bottom 40%',
             scrub: 0.85,
             invalidateOnRefresh: true,
           },
         })
-      }
+        progress.from(stages, {
+          x: (_, stage) => (timeline.offsetWidth / 2 - stage.offsetLeft - stage.offsetWidth / 2) * 0.82,
+          rotation: index => (2 - index) * 12,
+          scale: 0.58,
+          opacity: 0,
+          duration: 0.55,
+          stagger: { amount: 0.2, from: 'center' },
+          ease: 'power2.out',
+        }).from(timeline, { '--line-progress': 0, duration: 0.65, ease: 'none' }, 0.45)
+      })
+      layout.add('(max-width: 1020px)', () => {
+        gsap.utils.toArray('.pillar-card', page.current).forEach(card => {
+          gsap.from(card, {
+            y: 20, opacity: 0, duration: .45, clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: card, start: 'top 95%', once: true },
+          })
+        })
+      })
+      layout.add('(min-width: 1021px)', () => {
+        const pillarsGrid = page.current.querySelector('.pillars-grid')
+        const cards = pillarsGrid ? gsap.utils.toArray('.pillar-card', pillarsGrid) : []
+        if (pillarsGrid && cards.length) {
+          const tilts = [28, -28, 0, 24, 0, -24]
+          const getPetalOffset = (card) => {
+            const gridRect = pillarsGrid.getBoundingClientRect()
+            const cardRect = card.getBoundingClientRect()
+            return {
+              dx: gridRect.left + gridRect.width / 2 - (cardRect.left + cardRect.width / 2),
+              dy: gridRect.top + gridRect.height / 2 - (cardRect.top + cardRect.height / 2),
+            }
+          }
+          gsap.from(cards, {
+            x: (_, card) => getPetalOffset(card).dx * 0.82,
+            y: (_, card) => getPetalOffset(card).dy * 0.82,
+            rotation: index => tilts[index % tilts.length],
+            scale: 0.58,
+            opacity: 0.8,
+            stagger: { amount: 0.2, from: 'center' },
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: pillarsGrid,
+              start: 'top 65%',
+              end: 'bottom 92%',
+              scrub: 0.85,
+              invalidateOnRefresh: true,
+            },
+          })
+        }
 
+      })
       const stack = page.current.querySelector('.service-stack')
       const layers = Array.from(stack.children)
       // Allow tall cards to scroll fully into view before they stick.
@@ -617,6 +848,7 @@ function App() {
         ScrollTrigger.refresh()
       })
       sizeObserver.observe(layers[0])
+      sizeObserver.observe(page.current.querySelector('.tour'))
       layers.slice(0, -1).forEach((layer, index) => {
         gsap.to(layer.firstElementChild, {
           scale: 0.945,
@@ -649,6 +881,7 @@ function App() {
       })
       return () => {
         sizeObserver.disconnect()
+        layout.revert()
         hover.revert()
       }
     })
@@ -658,12 +891,15 @@ function App() {
   return (
     <div ref={page} id="top" tabIndex={-1}>
       <a className="skip-link" href="#featured">Skip to content</a>
+      <Header />
       <main id="main" tabIndex={-1}>
         <Hero />
+        <About />
         <Expertise />
         <LuxuryGallery />
-        <About />
+        <DesignProcess />
         <WorkPillars />
+        <WhyChooseUs />
       </main>
       <Footer />
     </div>
